@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PigTrack - Offline</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      max-width: 500px;
+      text-align: center;
+    }
+    .icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+      background: #f0f4f8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+    }
+    h1 {
+      font-size: 28px;
+      color: #1a202c;
+      margin-bottom: 10px;
+    }
+    p {
+      color: #718096;
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+    .features {
+      background: #f7fafc;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 30px 0;
+      text-align: left;
+    }
+    .features h3 {
+      color: #2d3748;
+      font-size: 14px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .features ul {
+      list-style: none;
+    }
+    .features li {
+      color: #4a5568;
+      font-size: 14px;
+      padding: 8px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .features li:last-child {
+      border-bottom: none;
+    }
+    .features li:before {
+      content: "✓ ";
+      color: #48bb78;
+      font-weight: bold;
+      margin-right: 8px;
+    }
+    .status {
+      margin-top: 30px;
+      padding: 15px;
+      background: #fed7d7;
+      border-left: 4px solid #fc8181;
+      border-radius: 4px;
+      text-align: left;
+    }
+    .status-title {
+      color: #c53030;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .status-text {
+      color: #742a2a;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">📱</div>
+    <h1>You're Offline</h1>
+    <p>PigTrack is currently unavailable because your device isn't connected to the internet.</p>
+    
+    <div class="features">
+      <h3>Good News</h3>
+      <ul>
+        <li>Your changes are being saved locally</li>
+        <li>Data will sync automatically when online</li>
+        <li>No information will be lost</li>
+      </ul>
+    </div>
+
+    <div class="status">
+      <div class="status-title">Connection Status</div>
+      <div class="status-text">
+        Waiting for internet connection to reconnect...
+        <br>
+        <small>(This page will refresh automatically)</small>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Auto-refresh when connection is restored
+    window.addEventListener('online', () => {
+      window.location.reload();
+    });
+
+    // Check connection every 5 seconds
+    setInterval(() => {
+      if (navigator.onLine) {
+        window.location.reload();
+      }
+    }, 5000);
+  </script>
+</body>
+</html>
