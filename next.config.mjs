@@ -6,6 +6,8 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // Force clean rebuild - updated March 2026
+  reactStrictMode: true,
 }
 
 export default nextConfig
