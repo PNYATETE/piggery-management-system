@@ -21,26 +21,25 @@ export default async function HomePage() {
   } = await supabase.auth.getUser();
 
   if (user) {
-    // Check if user is an owner or has already gone through onboarding
+    // Check if user has a profile
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role, is_active')
+      .select('role')
       .eq('id', user.id)
       .single();
 
-    if (profile && profile.is_active) {
+    if (profile) {
       redirect("/dashboard");
     }
   }
 
-  // Check if an owner/admin has already signed up
-  const { count: ownerCount } = await supabase
+  // Check if an admin has already signed up
+  const { count: adminCount } = await supabase
     .from('profiles')
     .select('*', { count: 'exact', head: true })
-    .in('role', ['owner', 'admin'])
-    .eq('is_active', true);
+    .in('role', ['admin', 'manager']);
 
-  const signupDisabled = ownerCount && ownerCount > 0;
+  const signupDisabled = adminCount && adminCount > 0;
 
   return (
     <div className="min-h-screen bg-background">
