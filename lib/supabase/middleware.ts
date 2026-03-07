@@ -1,29 +1,11 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-// Demo mode configuration
-const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'
-const DEMO_USER_ID = 'demo-user-12345'
-
 export async function updateSession(request: NextRequest) {
-  // Check for demo session cookie from frontend "Try Demo" button
-  const demoSession = request.cookies.get('x-demo-session')?.value === 'true'
-
-  // If demo mode is enabled via env or session cookie, bypass authentication for protected routes
-  if (DEMO_MODE || demoSession) {
-    // Set demo user in cookies for client-side access
-    const response = NextResponse.next({ request })
-    response.cookies.set('x-demo-user', DEMO_USER_ID, { httpOnly: false })
-    response.cookies.set('x-demo-mode', 'true', { httpOnly: false })
-    return response
-  }
-
-  // Get environment variables
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-  // If environment variables are not set, allow the request to continue
-  // This prevents crashes during initial setup
+  // If env vars missing, allow request to continue without auth
   if (!supabaseUrl || !supabaseAnonKey) {
     return NextResponse.next({ request })
   }
@@ -32,8 +14,6 @@ export async function updateSession(request: NextRequest) {
     request,
   })
 
-  // With Fluid compute, don't put this client in a global environment
-  // variable. Always create a new one on each request.
   const supabase = createServerClient(
     supabaseUrl,
     supabaseAnonKey,
@@ -60,20 +40,36 @@ export async function updateSession(request: NextRequest) {
   // Do not run code between createServerClient and
   // supabase.auth.getUser(). A simple mistake could make it very hard to debug
   // issues with users being randomly logged out.
+
+  // IMPORTANT: If you remove getUser() and you use server-side rendering
+  // with the Supabase client, your users may be randomly logged out.
   const {
     data: { user },
   } = await supabase.auth.getUser()
 
   if (
-    (request.nextUrl.pathname.startsWith('/protected') ||
-     request.nextUrl.pathname.startsWith('/dashboard')) &&
+    // if the user is not logged in and the app path, in this case, /protected, is accessed, redirect to the login page
+    request.nextUrl.pathname.startsWith('/protected') &&
     !user
   ) {
-    // no user, redirect to the login page
+    // no user, potentially respond by redirecting the user to the login page
     const url = request.nextUrl.clone()
     url.pathname = '/auth/login'
     return NextResponse.redirect(url)
   }
+
+  // IMPORTANT: You *must* return the supabaseResponse object as it is.
+  // If you're creating a new response object with NextResponse.next() make sure to:
+  // 1. Pass the request in it, like so:
+  //    const myNewResponse = NextResponse.next({ request })
+  // 2. Copy over the cookies, like so:
+  //    myNewResponse.cookies.setAll(supabaseResponse.cookies.getAll())
+  // 3. Change the myNewResponse object to fit your needs, but avoid changing
+  //    the cookies!
+  // 4. Finally:
+  //    return myNewResponse
+  // If this is not done, you may be causing the browser and server to go out
+  // of sync and terminate the user's session prematurely!
 
   return supabaseResponse
 }
