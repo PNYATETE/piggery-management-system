@@ -18,14 +18,14 @@ export async function updateSession(request: NextRequest) {
     return response
   }
 
-  // Check if Supabase environment variables are set
+  // Get environment variables
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
   // If environment variables are not set, allow the request to continue
   // This prevents crashes during initial setup
   if (!supabaseUrl || !supabaseAnonKey) {
-    console.warn('Supabase environment variables not set. Authentication disabled.')
+    console.warn('[v0] Supabase environment variables not configured. Authentication disabled.')
     return NextResponse.next({ request })
   }
 
@@ -33,6 +33,8 @@ export async function updateSession(request: NextRequest) {
     request,
   })
 
+  // With Fluid compute, don't put this client in a global environment
+  // variable. Always create a new one on each request.
   const supabase = createServerClient(
     supabaseUrl,
     supabaseAnonKey,
@@ -56,6 +58,9 @@ export async function updateSession(request: NextRequest) {
     },
   )
 
+  // Do not run code between createServerClient and
+  // supabase.auth.getUser(). A simple mistake could make it very hard to debug
+  // issues with users being randomly logged out.
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -65,6 +70,7 @@ export async function updateSession(request: NextRequest) {
      request.nextUrl.pathname.startsWith('/dashboard')) &&
     !user
   ) {
+    // no user, redirect to the login page
     const url = request.nextUrl.clone()
     url.pathname = '/auth/login'
     return NextResponse.redirect(url)
