@@ -8,6 +8,7 @@ import { BarChart3, Users, Calendar, Shield, Globe } from "lucide-react";
 // Demo mode configuration
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'
 
+// Home page - handles missing Supabase gracefully
 export default async function HomePage() {
   // Demo mode bypass - redirect directly to dashboard
   if (DEMO_MODE) {
