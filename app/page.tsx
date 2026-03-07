@@ -16,30 +16,35 @@ export default async function HomePage() {
 
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Handle case when Supabase is not configured
+  let user = null;
+  let signupDisabled = false;
 
-  if (user) {
-    // Check if user has a profile
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
+  if (supabase) {
+    const { data } = await supabase.auth.getUser();
+    user = data?.user;
 
-    if (profile) {
-      redirect("/dashboard");
+    if (user) {
+      // Check if user has a profile
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single();
+
+      if (profile) {
+        redirect("/dashboard");
+      }
     }
+
+    // Check if an admin has already signed up
+    const { count: adminCount } = await supabase
+      .from('profiles')
+      .select('*', { count: 'exact', head: true })
+      .in('role', ['admin', 'manager']);
+
+    signupDisabled = !!(adminCount && adminCount > 0);
   }
-
-  // Check if an admin has already signed up
-  const { count: adminCount } = await supabase
-    .from('profiles')
-    .select('*', { count: 'exact', head: true })
-    .in('role', ['admin', 'manager']);
-
-  const signupDisabled = adminCount && adminCount > 0;
 
   return (
     <div className="min-h-screen bg-background">
