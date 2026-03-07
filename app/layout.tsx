@@ -12,23 +12,18 @@ export const metadata: Metadata = {
   title: "PigTrack - Piggery Management System",
   description:
     "Professional pig farm management software for tracking breeding, health, tasks, and analytics",
-  generator: "v0.app",
   icons: {
     icon: [
       {
-        url: "/icon-light-32x32.png",
         media: "(prefers-color-scheme: light)",
       },
       {
-        url: "/icon-dark-32x32.png",
         media: "(prefers-color-scheme: dark)",
       },
       {
-        url: "/icon.svg",
         type: "image/svg+xml",
       },
     ],
-    apple: "/apple-icon.png",
   },
 };
 
