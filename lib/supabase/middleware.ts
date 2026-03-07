@@ -1,7 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-// Updated: Force cache invalidation - March 2026
 // Demo mode configuration
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'
 const DEMO_USER_ID = 'demo-user-12345'
@@ -26,11 +25,8 @@ export async function updateSession(request: NextRequest) {
   // If environment variables are not set, allow the request to continue
   // This prevents crashes during initial setup
   if (!supabaseUrl || !supabaseAnonKey) {
-    console.warn('[v0] Supabase env vars missing - URL:', !!supabaseUrl, 'Key:', !!supabaseAnonKey)
     return NextResponse.next({ request })
   }
-  
-  console.log('[v0] Supabase middleware running with env vars configured')
 
   let supabaseResponse = NextResponse.next({
     request,
