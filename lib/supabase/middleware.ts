@@ -2,13 +2,9 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function updateSession(request: NextRequest) {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-  // If env vars missing, allow request to continue without auth
-  if (!supabaseUrl || !supabaseAnonKey) {
-    return NextResponse.next({ request })
-  }
+  // Hardcoded temporarily to bypass env var issue
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://zvinghiuqmlzcdvyflnr.supabase.co'
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2aW5naGl1cW1semNkdnlmbG5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI4MzcwMjgsImV4cCI6MjA4ODQxMzAyOH0.KBTbjyXa7HJdHIzryGXXk9w_iog2rpqsM-HBHQIfXPg'
 
   let supabaseResponse = NextResponse.next({
     request,
