@@ -55,7 +55,12 @@ export default async function PigsPage({ searchParams }: PigsPageProps) {
 
   return (
     <div className="space-y-6">
-      <PigsHeader totalCount={totalCount || 0} activeCount={activeCount || 0} />
+      <PigsHeader 
+        totalCount={totalCount || 0} 
+        activeCount={activeCount || 0}
+        pigs={pigs || []}
+        filters={params}
+      />
       <PigsFilters pens={pens || []} currentFilters={params} />
       <PigsList pigs={pigs || []} breeds={breeds || []} pens={pens || []} />
     </div>
