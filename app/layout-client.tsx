@@ -18,7 +18,8 @@ export const LayoutClient = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
       {children}
-      <OfflineIndicator />
+      {/* Temporarily disabled OfflineIndicator for debugging */}
+      {/* <OfflineIndicator /> */}
     </>
   );
 };
