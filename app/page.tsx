@@ -1,57 +1,8 @@
-import React from "react"
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { BarChart3, Users, Calendar, Shield, Globe } from "lucide-react";
+import { Users, Calendar, BarChart3, Shield, Globe } from "lucide-react";
 
-// Demo mode configuration
-const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true'
-
-// Home page - handles missing Supabase gracefully
-export default async function HomePage() {
-  // Demo mode bypass - redirect directly to dashboard
-  if (DEMO_MODE) {
-    redirect("/dashboard");
-  }
-
-  // Handle case when Supabase is not configured
-  let user = null;
-  let signupDisabled = false;
-
-  try {
-    const supabase = await createClient();
-
-    if (supabase) {
-      const { data } = await supabase.auth.getUser();
-      user = data?.user;
-
-      if (user) {
-        // Check if user has a profile
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', user.id)
-          .single();
-
-        if (profile) {
-          redirect("/dashboard");
-        }
-      }
-
-      // Check if an admin has already signed up
-      const { count: adminCount } = await supabase
-        .from('profiles')
-        .select('*', { count: 'exact', head: true })
-        .in('role', ['admin', 'manager']);
-
-      signupDisabled = !!(adminCount && adminCount > 0);
-    }
-  } catch (error) {
-    console.error('[v0] Home page Supabase error:', error);
-    // Continue with default values if Supabase fails
-  }
-
+export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border">
@@ -78,11 +29,9 @@ export default async function HomePage() {
             <Link href="/auth/login">
               <Button variant="ghost">Sign In</Button>
             </Link>
-            {!user && !signupDisabled && (
-              <Link href="/auth/sign-up">
-                <Button>Sign Up</Button>
-              </Link>
-            )}
+            <Link href="/auth/sign-up">
+              <Button>Sign Up</Button>
+            </Link>
           </div>
         </div>
       </header>
@@ -98,34 +47,14 @@ export default async function HomePage() {
               breeding cycles, health records, tasks, and analytics.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              {!user && !signupDisabled && (
-                <>
-                  <Link href="/auth/sign-up">
-                    <Button size="lg" className="w-full sm:w-auto">
-                      Sign Up
-                    </Button>
-                  </Link>
-                  <Link href="/auth/login">
-                    <Button size="lg" variant="outline" className="w-full sm:w-auto bg-transparent">
-                      Sign In
-                    </Button>
-                  </Link>
-                </>
-              )}
-              {!user && signupDisabled && (
-                <Link href="/auth/login">
-                  <Button size="lg" className="w-full sm:w-auto">
-                    Sign In
-                  </Button>
-                </Link>
-              )}
-              {user && (
-                <Link href="/dashboard">
-                  <Button size="lg" className="w-full sm:w-auto">
-                    Go to Dashboard
-                  </Button>
-                </Link>
-              )}
+              <Link href="/auth/sign-up">
+                <Button size="lg">Get Started</Button>
+              </Link>
+              <Link href="/auth/login">
+                <Button size="lg" variant="outline">
+                  Sign In
+                </Button>
+              </Link>
             </div>
           </div>
         </section>
@@ -168,16 +97,9 @@ export default async function HomePage() {
             <p className="text-muted-foreground mb-8">
               Join hundreds of pig farmers already using PigTrack.
             </p>
-            {!user && !signupDisabled && (
-              <Link href="/auth/sign-up">
-                <Button size="lg">Sign Up Today</Button>
-              </Link>
-            )}
-            {!user && signupDisabled && (
-              <p className="text-sm text-muted-foreground">
-                Contact your farm administrator for access to the system.
-              </p>
-            )}
+            <Link href="/auth/sign-up">
+              <Button size="lg">Sign Up Today</Button>
+            </Link>
           </div>
         </section>
       </main>
@@ -222,3 +144,4 @@ function FeatureCard({
     </div>
   );
 }
+
